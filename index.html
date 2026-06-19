@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Movie Explorer</title>
+
+<style>
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f4f4;
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#333;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    width:220px;
+}
+
+button{
+    padding:10px 20px;
+    cursor:pointer;
+}
+
+#movies{
+    margin-top:25px;
+}
+
+.card{
+    background:white;
+    width:240px;
+    display:inline-block;
+    margin:10px;
+    padding:15px;
+    border-radius:8px;
+    box-shadow:0 0 5px gray;
+}
+
+.card img{
+    width:180px;
+    height:260px;
+}
+
+#details{
+    margin-top:30px;
+    background:white;
+    padding:20px;
+    border-radius:8px;
+    box-shadow:0 0 5px gray;
+}
+
+#details img{
+    width:250px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🎬 Movie Explorer</h1>
+
+<input
+type="text"
+id="title"
+placeholder="Enter Movie Name"
+>
+
+<input
+type="number"
+id="year"
+placeholder="Release Year"
+>
+
+<button onclick="searchMovie()">
+Search
+</button>
+
+<div id="movies"></div>
+
+<div id="details"></div>
+
+<script>
+
+async function searchMovie(){
+
+    const title =
+    document.getElementById("title").value.trim();
+
+    const year =
+    document.getElementById("year").value.trim();
+
+    if(title === ""){
+
+        alert("Please enter a movie name");
+        return;
+
+    }
+
+    let url =
+    `/movies?title=${encodeURIComponent(title)}`;
+
+    if(year !== ""){
+
+        url += `&year=${year}`;
+
+    }
+
+    const response =
+    await fetch(url);
+
+    const movies =
+    await response.json();
+
+    let html = "";
+
+    if(movies.length === 0){
+
+        html = "<h2>No Movies Found</h2>";
+
+    }
+    else{
+
+        movies.forEach(movie=>{
+
+            html += `
+
+            <div class="card">
+
+                <img
+                src="${movie.Poster !== 'N/A'
+                ? movie.Poster
+                : 'https://via.placeholder.com/180x260?text=No+Image'}">
+
+                <h3>${movie.Title}</h3>
+
+                <p><b>Year:</b> ${movie.Year}</p>
+
+                <button
+                onclick="showDetails('${movie.imdbID}')">
+
+                View Details
+
+                </button>
+
+            </div>
+
+            `;
+
+        });
+
+    }
+
+    document.getElementById("movies").innerHTML =
+    html;
+
+    document.getElementById("details").innerHTML =
+    "";
+
+}
+
+async function showDetails(id){
+
+    const response =
+    await fetch(`/movies/${id}`);
+
+    const movie =
+    await response.json();
+
+    document.getElementById("details").innerHTML =
+
+    `
+
+    <h2>${movie.Title}</h2>
+
+    <img
+    src="${movie.Poster !== 'N/A'
+    ? movie.Poster
+    : 'https://via.placeholder.com/250x350?text=No+Image'}">
+
+    <p><b>Year:</b> ${movie.Year}</p>
+
+    <p><b>Genre:</b> ${movie.Genre}</p>
+
+    <p><b>IMDb Rating:</b> ${movie.imdbRating}</p>
+
+    <p><b>Director:</b> ${movie.Director}</p>
+
+    <p><b>Actors:</b> ${movie.Actors}</p>
+
+    <p><b>Language:</b> ${movie.Language}</p>
+
+    <p><b>Runtime:</b> ${movie.Runtime}</p>
+
+    <p><b>Plot:</b> ${movie.Plot}</p>
+
+    `;
+
+}
+
+</script>
+
+</body>
+
+</html>
